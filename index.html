@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRASMISSIONE INTERCETTATA — ZONA QUARANTENA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style type="text/tailwindcss">
+@theme static {
+  --color-ink:     #050706; /* nero profondo */
+  --color-moss:    #0d1410; /* verde-nero pannelli */
+  --color-moss-hi: #1b2e24; /* verde scuro bordi */
+  --color-living:  #3fa36c; /* verde smeraldo apocalittico */
+  --color-rust:    #2d7a52; /* verde bosco secondario */
+  --color-blood:   #9e2a2b; /* rosso sangue solo per errori/allerta */
+  --color-bone:    #e6ece8; /* bianco freddo pulito */
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Anton", sans-serif;
+}
+</style>
+
+<style>
+  /* ——— VIDEO LOCALE DI SFONDO ——— */
+  .video-bg-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #050706;
+  }
+  #bg-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%) scale(1.06);
+    object-fit: cover;
+    filter: grayscale(65%) contrast(1.22) brightness(0.38) hue-rotate(85deg) saturate(1.1);
+  }
+
+  #bg-tint {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(5,7,6,0.82) 0%, rgba(13,24,18,0.52) 50%, rgba(5,7,6,0.94) 100%),
+      radial-gradient(circle at 50% 35%, rgba(63,163,108,0.12), transparent 60%);
+    transition: background 1s ease;
+  }
+
+  /* ——— GRANA PELLICOLA 35MM ANIMATA ——— */
+  .film-grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 45;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainMove 0.45s steps(4) infinite;
+  }
+  @keyframes grainMove {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(-2%, 2%); }
+    50%  { transform: translate(2%, -1%); }
+    75%  { transform: translate(-1%, -2%); }
+    100% { transform: translate(1%, 1%); }
+  }
+
+  /* ——— NEBBIA / FUMO IN MOVIMENTO ——— */
+  .fog {
+    position: fixed;
+    inset: -20%;
+    z-index: 4;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 25% 65%, rgba(63,163,108,0.09), transparent 45%),
+      radial-gradient(circle at 75% 30%, rgba(45,122,82,0.08), transparent 42%);
+    animation: driftFog 20s ease-in-out infinite alternate;
+  }
+  @keyframes driftFog {
+    0%   { transform: translate(-4%, -2%) scale(1); }
+    100% { transform: translate(4%, 3%) scale(1.08); }
+  }
+
+  /* ——— SCANLINES + DISTURBO VHS ——— */
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.24) 0px,
+      rgba(0, 0, 0, 0.24) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .vhs-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 12vh;
+    z-index: 48;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgba(63,163,108,0.07), rgba(27,46,36,0.05), transparent);
+    animation: vhsSweep 7s linear infinite;
+  }
+  @keyframes vhsSweep {
+    0%   { top: -15vh; }
+    100% { top: 110vh; }
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    background: radial-gradient(circle at center, transparent 32%, rgba(0,0,0,0.92) 100%);
+  }
+
+  /* ——— CENERE & SPORE VERDI ——— */
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 12;
+    overflow: hidden;
+  }
+  .spore {
+    position: absolute;
+    bottom: -12px;
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+  }
+  .spore.green { background: rgba(63, 163, 108, 0.45); filter: blur(0.6px); }
+  .spore.rust  { background: rgba(230, 236, 232, 0.35); filter: blur(0.5px); }
+  .spore.ember { background: rgba(63, 163, 108, 0.78); box-shadow: 0 0 8px rgba(63, 163, 108, 0.9); }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    15%  { opacity: 0.85; }
+    85%  { opacity: 0.35; }
+    100% { transform: translateY(-108vh) translateX(60px); opacity: 0; }
+  }
+
+  /* ——— BLACKOUT ——— */
+  #blackout {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #blackout.powerdown {
+    animation: powerDown 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: all;
+  }
+  @keyframes powerDown {
+    0%   { opacity: 0; }
+    15%  { opacity: 0.94; }
+    28%  { opacity: 0.16; }
+    45%  { opacity: 1; }
+    100% { opacity: 1; }
+  }
+
+  /* ——— ANIMAZIONI TESTO & PANNELLI ——— */
+  .blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .flicker { animation: flicker 3.4s infinite; }
+  @keyframes flicker {
+    0%, 93%, 100% { opacity: 1; }
+    94% { opacity: 0.62; }
+    95% { opacity: 1; }
+    97% { opacity: 0.78; }
+  }
+
+  .stage-enter { animation: stageIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes stageIn {
+    from { opacity: 0; transform: translateY(22px) scale(0.98); filter: blur(6px); }
+    to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  .panel-apoc {
+    background: rgba(10, 15, 12, 0.80);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(63, 163, 108, 0.30);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.85), inset 0 0 35px rgba(63,163,108,0.06);
+  }
+
+  .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-4px, 0, 0); }
+    20%, 80% { transform: translate3d(5px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+    40%, 60% { transform: translate3d(7px, 0, 0); }
+  }
+
+  .correct-flash { animation: glowLiving 0.65s ease; }
+  @keyframes glowLiving {
+    0%   { box-shadow: 0 0 0 0 rgba(63,163,108,0.95); }
+    50%  { box-shadow: 0 0 28px 8px rgba(63,163,108,0.6); }
+    100% { box-shadow: 0 0 0 0 rgba(63,163,108,0); }
+  }
+
+  .error-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(158, 42, 43, 0.32);
+    z-index: 60;
+    pointer-events: none;
+    animation: flashRed 0.38s ease-out forwards;
+  }
+  @keyframes flashRed { from { opacity: 1; } to { opacity: 0; } }
+
+  .is-holding {
+    animation: holdPulse 0.11s infinite alternate;
+    box-shadow: 0 0 36px rgba(63,163,108,0.65);
+  }
+  @keyframes holdPulse {
+    from { transform: scale(0.98) translateX(-1.5px); }
+    to   { transform: scale(1.018) translateX(1.5px); }
+  }
+
+  .glitch-in { animation: glitchIn 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes glitchIn {
+    0%   { opacity: 0; transform: scale(0.91) skewX(-8deg); filter: hue-rotate(25deg) contrast(2.1); }
+    20%  { opacity: 1; transform: scale(1.02) skewX(4deg); }
+    40%  { transform: translateX(-8px) skewX(-2deg); }
+    60%  { transform: translateX(6px); filter: contrast(1.3); }
+    80%  { transform: translateX(-2px); }
+    100% { opacity: 1; transform: scale(1) skewX(0); filter: none; }
+  }
+
+  .corner { position: relative; }
+  .corner::before, .corner::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-color: #3fa36c;
+    pointer-events: none;
+  }
+  .corner::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+  .corner::after  { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+  .stamp {
+    border: 2px solid #3fa36c;
+    color: #3fa36c;
+    padding: 4px 10px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    transform: rotate(-8deg);
+    opacity: 0;
+    background: rgba(63, 163, 108, 0.12);
+    box-shadow: 0 0 14px rgba(63, 163, 108, 0.3);
+  }
+  .stamp-slam { animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards; }
+  @keyframes stampSlam {
+    0%   { opacity: 0; transform: scale(3) rotate(-24deg); }
+    60%  { opacity: 1; transform: scale(0.9) rotate(-5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+  }
+</style>
+</head>
